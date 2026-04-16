@@ -35,7 +35,7 @@ pip install -r requirements.txt
 
 ```bash
 cp .env.example .env
-# Open .env and paste your Anthropic API key
+# Open .env and paste your gemini api key
 ```
 
 Get your key at: https://console.anthropic.com
@@ -91,7 +91,7 @@ Just open `frontend/index.html` in your browser. It calls `localhost:8000` autom
 
 ## Day 3: Deploy
 
-- **Backend** → Render.com (free tier) — add `ANTHROPIC_API_KEY` in dashboard
+- **Backend** → Render.com (free tier) — add `GEMINI_API_KEY` in dashboard
 - **Frontend** → Vercel (free tier) — update `API_BASE` in index.html to your Render URL
 
 ---
@@ -102,5 +102,5 @@ Just open `frontend/index.html` in your browser. It calls `localhost:8000` autom
 |-------|------|
 | Frontend | HTML, Tailwind CSS, Vanilla JS |
 | Backend | Python, FastAPI |
-| AI | Anthropic Claude API |
+| AI |GEMINI AI API |
 | Deployment | Vercel (frontend) + Render (backend) |
