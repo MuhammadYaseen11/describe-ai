@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>DescribeAI — AI Product Description Writer</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --cream: #FAF7F2;
+    --ink: #1A1612;
+    --ink-soft: #5C5650;
+    --ink-mute: #9E9890;
+    --gold: #C8960C;
+    --gold-light: #F5E9C4;
+    --gold-dark: #8A6508;
+    --surface: #FFFFFF;
+    --border: #E8E3DA;
+    --border-strong: #C8C2B7;
+    --success: #2D6A4F;
+    --success-bg: #D8F3DC;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .logo span { color: var(--gold); }
+  .nav-badge {
+    font-size: 0.72rem;
+    font-weight: 500;
+    background: var(--gold-light);
+    color: var(--gold-dark);
+    padding: 4px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* HERO */
+  .hero {
+    text-align: center;
+    padding: 5rem 1.5rem 3rem;
+    max-width: 620px;
+    margin: 0 auto;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-eyebrow {
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 600;
+    line-height: 1.15;
+    color: var(--ink);
+    margin-bottom: 1rem;
+    letter-spacing: -0.03em;
+  }
+  .hero p {
+    font-size: 1rem;
+    color: var(--ink-soft);
+    font-weight: 300;
+    max-width: 440px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* STATS ROW */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    padding: 1.5rem 0 3rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .stat { text-align: center; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .stat-label { font-size: 0.75rem; color: var(--ink-mute); margin-top: 2px; }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 1.5rem 6rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    align-items: start;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  @media (max-width: 768px) {
+    .main { grid-template-columns: 1fr; }
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+  }
+  .card-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--ink);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .card-title-dot {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* FORM */
+  .form-group { margin-bottom: 1.25rem; }
+  label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  input[type="text"], textarea, select {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    color: var(--ink);
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+    outline: none;
+    transition: border-color 0.2s, background 0.2s;
+    resize: none;
+  }
+  input[type="text"]:focus, textarea:focus, select:focus {
+    border-color: var(--gold);
+    background: #FFFDF6;
+  }
+  textarea { height: 90px; line-height: 1.6; }
+  select { cursor: pointer; appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' fill='none'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235C5650' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    padding-right: 36px;
+  }
+
+  /* TONE BUTTONS */
+  .tone-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .tone-btn {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    padding: 7px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    background: var(--cream);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .tone-btn:hover { border-color: var(--gold); color: var(--gold-dark); }
+  .tone-btn.active {
+    background: var(--gold-light);
+    border-color: var(--gold);
+    color: var(--gold-dark);
+  }
+
+  /* GENERATE BUTTON */
+  .btn-generate {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    padding: 13px;
+    background: var(--ink);
+    color: var(--cream);
+    border: none;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    margin-top: 0.5rem;
+    transition: background 0.2s, transform 0.1s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    letter-spacing: 0.01em;
+  }
+  .btn-generate:hover { background: #2C2825; }
+  .btn-generate:active { transform: scale(0.99); }
+  .btn-generate svg { width: 16px; height: 16px; }
+
+  /* CHARACTER COUNT */
+  .char-hint {
+    font-size: 0.75rem;
+    color: var(--ink-mute);
+    text-align: right;
+    margin-top: 4px;
+  }
+
+  /* OUTPUT CARD */
+  .output-card { position: relative; }
+  .output-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 1.25rem;
+    background: var(--cream);
+    padding: 4px;
+    border-radius: var(--radius-sm);
+  }
+  .output-tab {
+    flex: 1;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 7px 10px;
+    border-radius: 6px;
+    border: none;
+    background: transparent;
+    color: var(--ink-mute);
+    cursor: pointer;
+    transition: all 0.18s;
+    text-align: center;
+  }
+  .output-tab.active {
+    background: var(--surface);
+    color: var(--ink);
+    border: 1px solid var(--border);
+  }
+
+  /* DESCRIPTION OUTPUT */
+  .description-block {
+    background: var(--cream);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 1.25rem;
+    margin-bottom: 1rem;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .description-block:hover { border-color: var(--border-strong); }
+  .desc-label {
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .desc-text {
+    font-size: 0.92rem;
+    color: var(--ink);
+    line-height: 1.75;
+    font-weight: 300;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+    font-size: 0.72rem;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition: all 0.18s;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .copy-btn:hover { border-color: var(--gold); color: var(--gold-dark); }
+  .copy-btn.copied {
+    background: var(--success-bg);
+    border-color: var(--success);
+    color: var(--success);
+  }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--ink-mute);
+  }
+  .empty-icon {
+    width: 48px; height: 48px;
+    margin: 0 auto 1rem;
+    background: var(--gold-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .empty-icon svg { width: 22px; height: 22px; color: var(--gold); }
+  .empty-state p { font-size: 0.88rem; line-height: 1.7; }
+
+  /* LOADING */
+  .loading-dots {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 2rem;
+  }
+  .loading-dots span {
+    width: 8px; height: 8px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .loading-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .loading-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  /* TIPS */
+  .tips {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    background: var(--gold-light);
+    border-radius: var(--radius-sm);
+    border-left: 3px solid var(--gold);
+  }
+  .tips-title {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gold-dark);
+    margin-bottom: 6px;
+  }
+  .tips ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .tips li {
+    font-size: 0.8rem;
+    color: var(--gold-dark);
+    font-weight: 300;
+    display: flex;
+    gap: 6px;
+  }
+  .tips li::before { content: "→"; flex-shrink: 0; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem;
+    font-size: 0.78rem;
+    color: var(--ink-mute);
+    border-top: 1px solid var(--border);
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes bounce {
+    0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
+    40% { transform: scale(1); opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Describe<span>AI</span></div>
+  <div class="nav-badge">Beta</div>
+</nav>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-eyebrow">For E-commerce Sellers</div>
+  <h1>Turn product details into compelling copy</h1>
+  <p>Enter your product info, pick a tone, and get three ready-to-use descriptions in seconds.</p>
+</div>
+
+<!-- STATS -->
+<div class="stats-row">
+  <div class="stat">
+    <div class="stat-num">3x</div>
+    <div class="stat-label">Variations per run</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">5s</div>
+    <div class="stat-label">Average generation</div>
+  </div>
+  <div class="stat">
+    <div class="stat-num">SEO</div>
+    <div class="stat-label">Optimised output</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- INPUT CARD -->
+  <div class="card">
+    <div class="card-title">
+      <div class="card-title-dot"></div>
+      Product Details
+    </div>
+
+    <div class="form-group">
+      <label>Product Name</label>
+      <input type="text" id="productName" placeholder="e.g. Handmade Ceramic Mug" maxlength="80" oninput="updateCount(this, 'nameCount', 80)"/>
+      <div class="char-hint"><span id="nameCount">0</span>/80</div>
+    </div>
+
+    <div class="form-group">
+      <label>Category</label>
+      <select id="category" title="Product category">
+        <option value="">Select a category...</option>
+        <option>Home & Kitchen</option>
+        <option>Fashion & Clothing</option>
+        <option>Beauty & Personal Care</option>
+        <option>Electronics & Gadgets</option>
+        <option>Food & Beverages</option>
+        <option>Jewellery & Accessories</option>
+        <option>Art & Crafts</option>
+        <option>Health & Wellness</option>
+        <option>Toys & Games</option>
+        <option>Other</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Key Features</label>
+      <textarea id="features" placeholder="e.g. Handmade, holds 350ml, dishwasher safe, earthy glaze finish, perfect for gifting..." oninput="updateCount(this, 'featCount', 300)" maxlength="300"></textarea>
+      <div class="char-hint"><span id="featCount">0</span>/300</div>
+    </div>
+
+    <div class="form-group">
+      <label>Target Audience <span style="font-weight:300;text-transform:none;letter-spacing:0;font-size:0.75rem;color:var(--ink-mute)">(optional)</span></label>
+      <input type="text" id="audience" placeholder="e.g. Coffee lovers, gift buyers, home decorators"/>
+    </div>
+
+    <div class="form-group">
+      <label>Tone of Voice</label>
+      <div class="tone-group">
+        <button class="tone-btn active" onclick="setTone(this, 'Professional')">Professional</button>
+        <button class="tone-btn" onclick="setTone(this, 'Friendly & Fun')">Friendly & Fun</button>
+        <button class="tone-btn" onclick="setTone(this, 'Luxury')">Luxury</button>
+        <button class="tone-btn" onclick="setTone(this, 'Minimalist')">Minimalist</button>
+        <button class="tone-btn" onclick="setTone(this, 'Storytelling')">Storytelling</button>
+      </div>
+    </div>
+
+    <button class="btn-generate" onclick="generateDescriptions()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+      </svg>
+      Generate Descriptions
+    </button>
+
+    <div class="tips">
+      <div class="tips-title">Pro Tips</div>
+      <ul>
+        <li>List 3–5 specific features for best results</li>
+        <li>Mention materials, sizes, or unique qualities</li>
+        <li>Add your target audience for tailored copy</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- OUTPUT CARD -->
+  <div class="card output-card">
+    <div class="card-title">
+      <div class="card-title-dot"></div>
+      Generated Descriptions
+    </div>
+
+    <div class="output-tabs">
+      <button class="output-tab active" onclick="switchTab(this, 0)">Variation 1</button>
+      <button class="output-tab" onclick="switchTab(this, 1)">Variation 2</button>
+      <button class="output-tab" onclick="switchTab(this, 2)">Variation 3</button>
+    </div>
+
+    <div id="loadingDots" class="loading-dots">
+      <span></span><span></span><span></span>
+    </div>
+
+    <div id="outputArea">
+      <!-- Empty state -->
+      <div class="empty-state" id="emptyState">
+        <div class="empty-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+          </svg>
+        </div>
+        <p>Fill in your product details on the left and hit <strong>Generate</strong> to see three polished descriptions appear here.</p>
+      </div>
+
+      <!-- Description blocks (hidden initially) -->
+      <div id="descBlocks" style="display:none;">
+        <div class="description-block" id="block0">
+          <div class="desc-label">Variation 1 — <span id="tone0"></span></div>
+          <div class="desc-text" id="desc0"></div>
+          <button class="copy-btn" onclick="copyDesc(this, 0)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+        <div class="description-block" id="block1" style="display:none;">
+          <div class="desc-label">Variation 2 — <span id="tone1"></span></div>
+          <div class="desc-text" id="desc1"></div>
+          <button class="copy-btn" onclick="copyDesc(this, 1)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+        <div class="description-block" id="block2" style="display:none;">
+          <div class="desc-label">Variation 3 — <span id="tone2"></span></div>
+          <div class="desc-text" id="desc2"></div>
+          <button class="copy-btn" onclick="copyDesc(this, 2)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            Copy
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+  DescribeAI &mdash; AI Product Description Writer &mdash; Day 1 Frontend Complete
+</footer>
+
+<script>
+let selectedTone = 'Professional';
+let currentTab = 0;
+let descriptions = [];
+
+function setTone(btn, tone) {
+  document.querySelectorAll('.tone-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  selectedTone = tone;
+}
+
+function switchTab(btn, idx) {
+  document.querySelectorAll('.output-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentTab = idx;
+  if (descriptions.length > 0) showBlock(idx);
+}
+
+function showBlock(idx) {
+  [0,1,2].forEach(i => {
+    document.getElementById('block' + i).style.display = i === idx ? 'block' : 'none';
+  });
+}
+
+function updateCount(el, countId, max) {
+  document.getElementById(countId).textContent = el.value.length;
+}
+
+// ── Config: swap this URL for your deployed Render URL in Day 3 ──────────────
+const API_BASE = "http://localhost:8000";
+
+async function generateDescriptions() {
+  const name = document.getElementById('productName').value.trim();
+  const category = document.getElementById('category').value;
+  const features = document.getElementById('features').value.trim();
+  const audience = document.getElementById('audience').value.trim();
+
+  if (!name || !features) {
+    alert('Please enter a product name and key features.');
+    return;
+  }
+
+  // Show loading
+  document.getElementById('emptyState').style.display = 'none';
+  document.getElementById('descBlocks').style.display = 'none';
+  document.getElementById('loadingDots').style.display = 'flex';
+
+  try {
+    const response = await fetch(`${API_BASE}/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        product_name: name,
+        category: category,
+        features: features,
+        audience: audience,
+        tone: selectedTone
+      })
+    });
+
+    if (!response.ok) {
+      const err = await response.json();
+      throw new Error(err.detail || 'Server error');
+    }
+
+    const data = await response.json();
+    descriptions = data.variations.map(v => v.description);
+
+    data.variations.forEach((v, i) => {
+      document.getElementById('desc' + i).textContent = v.description;
+      document.getElementById('tone' + i).textContent = v.tone;
+    });
+
+    document.getElementById('loadingDots').style.display = 'none';
+    document.getElementById('descBlocks').style.display = 'block';
+    showBlock(currentTab);
+
+  } catch (err) {
+    document.getElementById('loadingDots').style.display = 'none';
+    document.getElementById('emptyState').style.display = 'block';
+    document.getElementById('emptyState').innerHTML = `
+      <div class="empty-icon" style="background:#fee2e2;">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="width:22px;height:22px;">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+        </svg>
+      </div>
+      <p style="color:#dc2626;font-size:0.85rem;">Error: ${err.message}<br><span style="color:var(--ink-mute);font-size:0.78rem;">Make sure your backend is running on localhost:8000</span></p>`;
+  }
+}
+
+function copyDesc(btn, idx) {
+  navigator.clipboard.writeText(descriptions[idx]).then(() => {
+    btn.classList.add('copied');
+    btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Copied!`;
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg> Copy`;
+    }, 2000);
+  });
+}
+</script>
+</body>
+</html>
